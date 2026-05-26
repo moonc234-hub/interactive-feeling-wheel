@@ -1,0 +1,1103 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2870
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
+{\colortbl;\red255\green255\blue255;}
+{\*\expandedcolortbl;;}
+\margl1440\margr1440\vieww11520\viewh8400\viewkind0
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 <!DOCTYPE html>\
+<html lang="en">\
+<head>\
+  <meta charset="UTF-8" />\
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />\
+  <title>Interactive Feeling Wheel</title>\
+  <style>\
+    :root \{\
+      --bg: #f5f7fb;\
+      --card: #ffffff;\
+      --ink: #172033;\
+      --muted: #6b7280;\
+      --line: #dbe3ef;\
+      --primary: #1f5eff;\
+      --primary-dark: #103fb4;\
+      --soft: #eaf0ff;\
+      --success: #0f766e;\
+      --danger: #b91c1c;\
+    \}\
+\
+    * \{ box-sizing: border-box; \}\
+\
+    body \{\
+      margin: 0;\
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;\
+      background: radial-gradient(circle at top left, #eaf0ff, transparent 35%), var(--bg);\
+      color: var(--ink);\
+      min-height: 100vh;\
+    \}\
+\
+    .app \{\
+      max-width: 1180px;\
+      margin: 0 auto;\
+      padding: 32px 20px 48px;\
+    \}\
+\
+    header \{\
+      display: flex;\
+      justify-content: space-between;\
+      gap: 20px;\
+      align-items: flex-end;\
+      margin-bottom: 24px;\
+    \}\
+\
+    .eyebrow \{\
+      display: inline-flex;\
+      align-items: center;\
+      gap: 8px;\
+      padding: 8px 12px;\
+      border-radius: 999px;\
+      background: white;\
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);\
+      color: var(--primary-dark);\
+      font-weight: 700;\
+      font-size: 14px;\
+    \}\
+\
+    h1 \{\
+      margin: 14px 0 8px;\
+      font-size: clamp(34px, 6vw, 64px);\
+      line-height: 0.95;\
+      letter-spacing: -0.05em;\
+    \}\
+\
+    .subtitle \{\
+      color: var(--muted);\
+      max-width: 760px;\
+      font-size: 18px;\
+      line-height: 1.5;\
+      margin: 0;\
+    \}\
+\
+    .controls \{\
+      display: flex;\
+      gap: 10px;\
+      flex-wrap: wrap;\
+      justify-content: flex-end;\
+    \}\
+\
+    button \{ font: inherit; cursor: pointer; \}\
+\
+    .btn \{\
+      border: 1px solid var(--line);\
+      background: white;\
+      color: var(--ink);\
+      padding: 12px 16px;\
+      border-radius: 16px;\
+      font-weight: 800;\
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.06);\
+      transition: 0.2s ease;\
+    \}\
+\
+    .btn.primary \{ background: var(--primary); color: white; border-color: var(--primary); \}\
+    .btn.success \{ background: var(--success); color: white; border-color: var(--success); \}\
+    .btn.danger \{ color: var(--danger); \}\
+\
+    .btn:hover:not(:disabled) \{\
+      transform: translateY(-1px);\
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.1);\
+    \}\
+\
+    .btn:disabled \{ opacity: 0.4; cursor: not-allowed; \}\
+\
+    .main-card, .summary-card, .sessions-card \{\
+      background: rgba(255, 255, 255, 0.92);\
+      border: 1px solid rgba(219, 227, 239, 0.85);\
+      border-radius: 32px;\
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.12);\
+      overflow: hidden;\
+    \}\
+\
+    .summary-card, .sessions-card \{ margin-top: 22px; padding: 22px; \}\
+\
+    .progress \{\
+      display: grid;\
+      grid-template-columns: repeat(3, 1fr);\
+      gap: 12px;\
+      padding: 20px;\
+      border-bottom: 1px solid var(--line);\
+      background: rgba(248, 250, 252, 0.8);\
+    \}\
+\
+    .step \{\
+      border-radius: 20px;\
+      padding: 16px;\
+      background: #eef2f8;\
+      color: var(--muted);\
+      min-height: 80px;\
+      transition: 0.2s ease;\
+    \}\
+\
+    .step.active \{ background: var(--ink); color: white; \}\
+\
+    .step-label \{\
+      text-transform: uppercase;\
+      letter-spacing: 0.1em;\
+      font-size: 12px;\
+      font-weight: 900;\
+      opacity: 0.72;\
+    \}\
+\
+    .step-value \{\
+      font-size: 20px;\
+      font-weight: 900;\
+      margin-top: 8px;\
+    \}\
+\
+    .stage \{ padding: 28px 20px 32px; \}\
+\
+    .stage-title, .summary-title \{\
+      display: flex;\
+      align-items: center;\
+      justify-content: space-between;\
+      gap: 16px;\
+      margin-bottom: 18px;\
+    \}\
+\
+    h2 \{\
+      margin: 0;\
+      font-size: clamp(24px, 3vw, 36px);\
+      letter-spacing: -0.03em;\
+    \}\
+\
+    .hint \{ color: var(--muted); margin: 6px 0 0; font-size: 15px; \}\
+\
+    .wheel-wrap \{\
+      display: grid;\
+      place-items: center;\
+      padding: 16px 0 8px;\
+    \}\
+\
+    .feeling-wheel \{\
+      width: min(760px, 100%);\
+      aspect-ratio: 1 / 1;\
+      position: relative;\
+      border-radius: 50%;\
+      background: #ffffff;\
+      box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.1), 0 24px 60px rgba(15, 23, 42, 0.14);\
+      overflow: hidden;\
+    \}\
+\
+    .wheel-svg \{\
+      position: absolute;\
+      inset: 0;\
+      width: 100%;\
+      height: 100%;\
+    \}\
+\
+    .wheel-segment \{\
+      cursor: pointer;\
+      transition: opacity 0.18s ease, filter 0.18s ease;\
+      stroke: white;\
+      stroke-width: 2;\
+    \}\
+\
+    .wheel-segment:hover \{\
+      opacity: 0.86;\
+      filter: drop-shadow(0 8px 12px rgba(15, 23, 42, 0.22));\
+    \}\
+\
+    .wheel-label \{\
+      pointer-events: none;\
+      fill: #172033;\
+      font-size: 11px;\
+      font-weight: 900;\
+      text-anchor: middle;\
+      dominant-baseline: middle;\
+      letter-spacing: -0.02em;\
+    \}\
+\
+    .wheel-label tspan \{\
+      dominant-baseline: middle;\
+    \}\
+\
+    .wheel-label.light \{\
+      fill: white;\
+    \}\
+\
+    .wheel-ring-line \{\
+      fill: none;\
+      stroke: rgba(255, 255, 255, 0.85);\
+      stroke-width: 2;\
+      pointer-events: none;\
+    \}\
+\
+    .wheel-center-disc \{\
+      fill: rgba(255, 255, 255, 0.94);\
+      stroke: rgba(15, 23, 42, 0.12);\
+      stroke-width: 2;\
+      filter: drop-shadow(0 8px 18px rgba(15, 23, 42, 0.14));\
+      pointer-events: none;\
+    \}\
+\
+    .wheel-center-label \{\
+      pointer-events: none;\
+      fill: var(--ink);\
+      font-size: 16px;\
+      font-weight: 950;\
+      text-anchor: middle;\
+      dominant-baseline: middle;\
+    \}\
+\
+    .wheel-path-note \{\
+      text-align: center;\
+      color: var(--muted);\
+      font-weight: 800;\
+      margin-top: 16px;\
+    \}\
+\
+    .result \{\
+      display: grid;\
+      grid-template-columns: 1.05fr 0.95fr;\
+      gap: 22px;\
+    \}\
+\
+    .result-hero \{\
+      border-radius: 28px;\
+      background: linear-gradient(135deg, var(--ink), #25395d);\
+      color: white;\
+      padding: 28px;\
+      min-height: 300px;\
+      display: flex;\
+      flex-direction: column;\
+      justify-content: space-between;\
+    \}\
+\
+    .result-label \{\
+      color: rgba(255, 255, 255, 0.72);\
+      font-weight: 800;\
+      text-transform: uppercase;\
+      letter-spacing: 0.12em;\
+      font-size: 12px;\
+    \}\
+\
+    .result-feeling \{\
+      font-size: clamp(48px, 8vw, 88px);\
+      font-weight: 1000;\
+      line-height: 0.9;\
+      letter-spacing: -0.06em;\
+      margin-top: 12px;\
+    \}\
+\
+    .path \{\
+      margin-top: 22px;\
+      color: rgba(255, 255, 255, 0.82);\
+      line-height: 1.5;\
+      font-size: 16px;\
+    \}\
+\
+    .reflection \{\
+      border: 1px solid var(--line);\
+      border-radius: 28px;\
+      background: white;\
+      padding: 22px;\
+    \}\
+\
+    .field \{ margin-bottom: 16px; \}\
+\
+    label \{\
+      display: block;\
+      font-size: 13px;\
+      color: var(--muted);\
+      font-weight: 900;\
+      text-transform: uppercase;\
+      letter-spacing: 0.08em;\
+      margin-bottom: 8px;\
+    \}\
+\
+    textarea, input \{\
+      width: 100%;\
+      border: 1px solid var(--line);\
+      border-radius: 16px;\
+      padding: 12px 14px;\
+      font: inherit;\
+      outline: none;\
+      background: #fbfdff;\
+      color: var(--ink);\
+    \}\
+\
+    textarea \{ min-height: 92px; resize: vertical; \}\
+\
+    textarea:focus, input:focus \{\
+      border-color: var(--primary);\
+      box-shadow: 0 0 0 4px rgba(31, 94, 255, 0.12);\
+    \}\
+\
+    .statement \{\
+      margin-top: 18px;\
+      background: #f0fdfa;\
+      border: 1px solid #b8ebe4;\
+      color: #134e4a;\
+      border-radius: 20px;\
+      padding: 16px;\
+      line-height: 1.55;\
+      font-size: 16px;\
+    \}\
+\
+    .pill-row \{ display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; \}\
+\
+    .pill \{\
+      border: 1px solid var(--line);\
+      background: #fbfdff;\
+      color: var(--ink);\
+      border-radius: 999px;\
+      padding: 8px 11px;\
+      font-size: 13px;\
+      font-weight: 800;\
+    \}\
+\
+    .pill:hover \{ border-color: var(--primary); color: var(--primary-dark); \}\
+\
+    .action-row \{ display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; \}\
+\
+    .empty-summary \{\
+      padding: 24px;\
+      background: #f8fafc;\
+      border: 1px dashed var(--line);\
+      border-radius: 20px;\
+      color: var(--muted);\
+      text-align: center;\
+    \}\
+\
+    .table-wrap \{ overflow-x: auto; border: 1px solid var(--line); border-radius: 20px; \}\
+\
+    table \{ width: 100%; border-collapse: collapse; min-width: 900px; background: white; \}\
+\
+    th, td \{ padding: 14px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; \}\
+\
+    th \{\
+      background: #f8fafc;\
+      color: var(--muted);\
+      font-size: 12px;\
+      letter-spacing: 0.08em;\
+      text-transform: uppercase;\
+      font-weight: 950;\
+    \}\
+\
+    td \{ font-size: 14px; line-height: 1.4; \}\
+\
+    tr:last-child td \{ border-bottom: none; \}\
+\
+    .final-tag \{\
+      display: inline-flex;\
+      padding: 6px 10px;\
+      border-radius: 999px;\
+      background: var(--soft);\
+      color: var(--primary-dark);\
+      font-weight: 900;\
+    \}\
+\
+    .small-btn, .link-btn \{\
+      border: 1px solid var(--line);\
+      background: white;\
+      border-radius: 12px;\
+      padding: 8px 10px;\
+      font-weight: 800;\
+    \}\
+\
+    .small-btn \{ color: var(--danger); \}\
+    .link-btn \{ color: var(--primary-dark); text-decoration: underline; \}\
+\
+    .session-detail \{\
+      margin-top: 18px;\
+      padding-top: 18px;\
+      border-top: 1px solid var(--line);\
+    \}\
+\
+    .chart-card \{\
+      margin-top: 18px;\
+      border: 1px solid var(--line);\
+      border-radius: 24px;\
+      background: #fbfdff;\
+      padding: 20px;\
+    \}\
+\
+    .chart-layout \{\
+      display: grid;\
+      grid-template-columns: minmax(240px, 360px) 1fr;\
+      gap: 24px;\
+      align-items: center;\
+    \}\
+\
+    .pie-chart \{\
+      width: min(340px, 100%);\
+      aspect-ratio: 1 / 1;\
+      border-radius: 50%;\
+      background: conic-gradient(#e5e7eb 0deg 360deg);\
+      box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.08), 0 12px 28px rgba(15, 23, 42, 0.08);\
+    \}\
+\
+    .legend \{\
+      display: grid;\
+      gap: 10px;\
+    \}\
+\
+    .legend-item \{\
+      display: grid;\
+      grid-template-columns: 16px 1fr auto;\
+      gap: 10px;\
+      align-items: center;\
+      color: var(--ink);\
+      font-size: 14px;\
+    \}\
+\
+    .legend-swatch \{\
+      width: 16px;\
+      height: 16px;\
+      border-radius: 5px;\
+      border: 1px solid rgba(15, 23, 42, 0.12);\
+    \}\
+\
+    .legend-value \{\
+      color: var(--muted);\
+      font-weight: 800;\
+    \}\
+\
+    @media (max-width: 880px) \{\
+      header \{ align-items: flex-start; flex-direction: column; \}\
+      .controls \{ justify-content: flex-start; \}\
+      .feeling-wheel \{ width: min(620px, 100%); \}\
+      .wheel-label \{ font-size: 10px; \}\
+      .wheel-center-label \{ font-size: 14px; \}\
+      .result \{ grid-template-columns: 1fr; \}\
+      .progress \{ grid-template-columns: 1fr; \}\
+      .summary-title \{ align-items: flex-start; flex-direction: column; \}\
+      .chart-layout \{ grid-template-columns: 1fr; \}\
+    \}\
+\
+    @media (max-width: 520px) \{\
+      .app \{ padding: 20px 12px 36px; \}\
+      .feeling-wheel \{ width: min(390px, 100%); \}\
+      .wheel-label \{ font-size: 8px; \}\
+      .wheel-center-label \{ font-size: 11px; \}\
+      .stage \{ padding: 22px 14px 26px; \}\
+      .progress \{ padding: 14px; \}\
+    \}\
+  </style>\
+</head>\
+<body>\
+  <div class="app">\
+    <header>\
+      <div>\
+        <div class="eyebrow">\uc0\u9679  Interactive Feeling Wheel</div>\
+        <h1>What am I actually feeling?</h1>\
+        <p class="subtitle">Start with the broad emotion, click through to the precise outer feeling, add it to your list, then repeat until you have captured everything present.</p>\
+      </div>\
+      <div class="controls">\
+        <button class="btn" id="backBtn">\uc0\u8592  Back</button>\
+        <button class="btn" id="resetBtn">Reset Current</button>\
+      </div>\
+    </header>\
+\
+    <main class="main-card">\
+      <section class="progress">\
+        <div class="step" id="step0"><div class="step-label">Core</div><div class="step-value">Not selected</div></div>\
+        <div class="step" id="step1"><div class="step-label">Closer</div><div class="step-value">Not selected</div></div>\
+        <div class="step" id="step2"><div class="step-label">Precise</div><div class="step-value">Not selected</div></div>\
+      </section>\
+      <section class="stage" id="stage"></section>\
+    </main>\
+\
+    <section class="summary-card" id="currentSessionCard">\
+      <div class="summary-title">\
+        <div>\
+          <h2>Current Feeling Summary</h2>\
+          <p class="hint">Every feeling you add will appear here. When finished, save the session below.</p>\
+        </div>\
+        <div class="controls">\
+          <button class="btn success" id="finishSessionBtn">Finish + Save Session</button>\
+          <button class="btn danger" id="clearSummaryBtn">Clear Current</button>\
+        </div>\
+      </div>\
+      <div id="summary"></div>\
+    </section>\
+\
+    <section class="sessions-card" id="savedSessionsCard">\
+      <div class="summary-title">\
+        <div>\
+          <h2>Saved Sessions</h2>\
+          <p class="hint">Saved sessions appear here with date, time, and a link to view the session summary.</p>\
+        </div>\
+        <div class="controls">\
+          <button class="btn danger" id="clearSessionsBtn">Clear Saved Sessions</button>\
+        </div>\
+      </div>\
+      <div id="sessions"></div>\
+      <div id="sessionDetail" class="session-detail"></div>\
+      <div id="totalFeelingsChart" class="chart-card"></div>\
+    </section>\
+  </div>\
+\
+  <script>\
+    const feelingTree = \{\
+      "Bad": \{\
+        "Bored": ["Indifferent", "Apathetic"],\
+        "Busy": ["Pressured", "Rushed"],\
+        "Stressed": ["Overwhelmed", "Out of control"],\
+        "Tired": ["Sleepy", "Unfocused"]\
+      \},\
+      "Fearful": \{\
+        "Scared": ["Helpless", "Frightened"],\
+        "Anxious": ["Overwhelmed", "Worried"],\
+        "Insecure": ["Inadequate", "Inferior"],\
+        "Weak": ["Worthless", "Insignificant"],\
+        "Rejected": ["Excluded", "Persecuted"],\
+        "Threatened": ["Nervous", "Exposed"]\
+      \},\
+      "Angry": \{\
+        "Let down": ["Betrayed", "Resentful"],\
+        "Humiliated": ["Disrespected", "Ridiculed"],\
+        "Bitter": ["Indignant", "Violated"],\
+        "Mad": ["Furious", "Jealous"],\
+        "Aggressive": ["Provoked", "Hostile"],\
+        "Frustrated": ["Infuriated", "Annoyed"],\
+        "Distant": ["Withdrawn", "Numb"],\
+        "Critical": ["Skeptical", "Dismissive"]\
+      \},\
+      "Disgusted": \{\
+        "Disapproving": ["Judgmental", "Embarrassed"],\
+        "Disappointed": ["Appalled", "Revolted"],\
+        "Awful": ["Nauseated", "Detestable"],\
+        "Repelled": ["Horrified", "Hesitant"]\
+      \},\
+      "Sad": \{\
+        "Hurt": ["Embarrassed", "Disappointed"],\
+        "Depressed": ["Inferior", "Empty"],\
+        "Guilty": ["Remorseful", "Ashamed"],\
+        "Despair": ["Powerless", "Grief"],\
+        "Vulnerable": ["Fragile", "Victimized"],\
+        "Lonely": ["Abandoned", "Isolated"]\
+      \},\
+      "Happy": \{\
+        "Trusting": ["Sensitive", "Intimate"],\
+        "Optimistic": ["Hopeful", "Inspired"],\
+        "Peaceful": ["Thankful", "Loving"],\
+        "Powerful": ["Creative", "Courageous"],\
+        "Accepted": ["Valued", "Respected"],\
+        "Proud": ["Confident", "Successful"],\
+        "Interested": ["Inquisitive", "Curious"],\
+        "Content": ["Joyful", "Free"],\
+        "Playful": ["Cheeky", "Aroused"]\
+      \},\
+      "Surprised": \{\
+        "Excited": ["Energetic", "Eager"],\
+        "Amazed": ["Awe", "Astonished"],\
+        "Confused": ["Perplexed", "Disillusioned"],\
+        "Startled": ["Dismayed", "Shocked"]\
+      \}\
+    \};\
+\
+    const path = [];\
+    const feelingsLog = [];\
+    const savedSessions = [];\
+    let selectedSessionId = null;\
+\
+    const stage = document.getElementById("stage");\
+    const summary = document.getElementById("summary");\
+    const sessions = document.getElementById("sessions");\
+    const sessionDetail = document.getElementById("sessionDetail");\
+    const totalFeelingsChart = document.getElementById("totalFeelingsChart");\
+    const backBtn = document.getElementById("backBtn");\
+    const resetBtn = document.getElementById("resetBtn");\
+    const clearSummaryBtn = document.getElementById("clearSummaryBtn");\
+    const finishSessionBtn = document.getElementById("finishSessionBtn");\
+    const clearSessionsBtn = document.getElementById("clearSessionsBtn");\
+\
+    const bodyOptions = ["tight chest", "heavy stomach", "clenched jaw", "numb", "hot", "restless", "tired", "teary", "open", "calm"];\
+    const needOptions = ["truth", "space", "reassurance", "accountability", "rest", "connection", "clarity", "safety", "movement", "grief"];\
+    const actionOptions = ["breathe for 90 seconds", "journal one honest sentence", "take a walk", "pause before texting", "drink water", "name the need", "bring it to therapy", "ask for clarity calmly"];\
+    const chartColors = ["#1f5eff", "#0f766e", "#f59e0b", "#dc2626", "#7c3aed", "#0891b2", "#db2777", "#65a30d", "#ea580c", "#475569", "#14b8a6", "#9333ea"];\
+    const emotionColors = \{\
+      "Bad": "#8b5cf6",\
+      "Fearful": "#f59e0b",\
+      "Angry": "#ef4444",\
+      "Disgusted": "#22c55e",\
+      "Sad": "#3b82f6",\
+      "Happy": "#facc15",\
+      "Surprised": "#06b6d4"\
+    \};\
+\
+    function getOptions() \{\
+      if (path.length === 0) return Object.keys(feelingTree);\
+      if (path.length === 1) return Object.keys(feelingTree[path[0]]);\
+      if (path.length === 2) return feelingTree[path[0]][path[1]];\
+      return [];\
+    \}\
+\
+    function getTitle() \{\
+      if (path.length === 0) return "Choose the core feeling";\
+      if (path.length === 1) return "Choose the closer feeling";\
+      return "Choose the most accurate feeling";\
+    \}\
+\
+    function escapeHtml(value) \{\
+      return String(value || "")\
+        .replaceAll("&", "&amp;")\
+        .replaceAll("<", "&lt;")\
+        .replaceAll(">", "&gt;")\
+        .replaceAll('"', "&quot;")\
+        .replaceAll("'", "&#039;");\
+    \}\
+\
+    function updateProgress() \{\
+      for (let i = 0; i < 3; i++) \{\
+        const step = document.getElementById(`step$\{i\}`);\
+        step.classList.toggle("active", Boolean(path[i]));\
+        step.querySelector(".step-value").textContent = path[i] || "Not selected";\
+      \}\
+      backBtn.disabled = path.length === 0;\
+    \}\
+\
+    function polarToCartesian(cx, cy, r, angleInDegrees) \{\
+      const angleInRadians = (angleInDegrees - 90) * Math.PI / 180;\
+      return \{\
+        x: cx + (r * Math.cos(angleInRadians)),\
+        y: cy + (r * Math.sin(angleInRadians))\
+      \};\
+    \}\
+\
+    function describeArc(cx, cy, innerRadius, outerRadius, startAngle, endAngle) \{\
+      const outerStart = polarToCartesian(cx, cy, outerRadius, endAngle);\
+      const outerEnd = polarToCartesian(cx, cy, outerRadius, startAngle);\
+      const innerStart = polarToCartesian(cx, cy, innerRadius, startAngle);\
+      const innerEnd = polarToCartesian(cx, cy, innerRadius, endAngle);\
+      const largeArcFlag = endAngle - startAngle <= 180 ? "0" : "1";\
+\
+      return [\
+        "M", outerStart.x, outerStart.y,\
+        "A", outerRadius, outerRadius, 0, largeArcFlag, 0, outerEnd.x, outerEnd.y,\
+        "L", innerStart.x, innerStart.y,\
+        "A", innerRadius, innerRadius, 0, largeArcFlag, 1, innerEnd.x, innerEnd.y,\
+        "Z"\
+      ].join(" ");\
+    \}\
+\
+    function shadeColor(hex, percent) \{\
+      const clean = hex.replace("#", "");\
+      const number = parseInt(clean, 16);\
+      const amount = Math.round(2.55 * percent);\
+      const red = Math.max(0, Math.min(255, (number >> 16) + amount));\
+      const green = Math.max(0, Math.min(255, ((number >> 8) & 0x00FF) + amount));\
+      const blue = Math.max(0, Math.min(255, (number & 0x0000FF) + amount));\
+      return `#$\{(0x1000000 + (red * 0x10000) + (green * 0x100) + blue).toString(16).slice(1)\}`;\
+    \}\
+\
+    function getBaseColor(option) \{\
+      if (path.length === 0) return emotionColors[option] || "#94a3b8";\
+      return emotionColors[path[0]] || "#94a3b8";\
+    \}\
+\
+    function renderChoices() \{\
+      updateProgress();\
+      const options = getOptions();\
+      const angleStep = 360 / options.length;\
+      const centerLabel = path.length === 0 ? "Feelings" : path[path.length - 1];\
+      const innerRadius = path.length === 0 ? 28 : path.length === 1 ? 34 : 40;\
+      const outerRadius = path.length === 0 ? 92 : path.length === 1 ? 94 : 96;\
+      const labelRadius = (innerRadius + outerRadius) / 2;\
+\
+      const segments = options.map((option, index) => \{\
+        const startAngle = index * angleStep;\
+        const endAngle = (index + 1) * angleStep;\
+        const midAngle = startAngle + angleStep / 2;\
+        const labelPoint = polarToCartesian(100, 100, labelRadius, midAngle);\
+        const base = getBaseColor(option);\
+        const fill = shadeColor(base, path.length === 0 ? 8 : 18 - (index % 3) * 8);\
+        const lightText = path.length === 0 && ["Angry", "Bad", "Sad"].includes(option);\
+        const words = option.split(' ');\
+        const longestWord = Math.max(...words.map(word => word.length));\
+        const totalCharacters = option.replace(/\\s+/g, '').length;\
+        const segmentArc = angleStep * ((Math.PI * ((innerRadius + outerRadius) / 2)) / 180);\
+        const availableWidth = Math.max(18, segmentArc * 0.72);\
+        const widthLimitedSize = availableWidth / Math.max(longestWord * 0.62, 1);\
+        const linePenalty = words.length > 1 ? words.length * 0.6 : 0;\
+        const densityPenalty = totalCharacters > 12 ? (totalCharacters - 12) * 0.18 : 0;\
+        const fontSize = Math.max(4.8, Math.min(10.5, widthLimitedSize - linePenalty - densityPenalty));\
+\
+        return `\
+          <path class="wheel-segment" data-choice="$\{escapeHtml(option)\}" d="$\{describeArc(100, 100, innerRadius, outerRadius, startAngle, endAngle)\}" fill="$\{fill\}"></path>\
+          <text class="wheel-label $\{lightText ? "light" : ""\}" x="$\{labelPoint.x\}" y="$\{labelPoint.y\}" style="font-size:$\{fontSize\}px">\
+            $\{words.map((word, wordIndex) => \{\
+              const totalLines = words.length;\
+              const firstOffset = totalLines === 1 ? 0 : -((totalLines - 1) * fontSize * 0.5);\
+              return `<tspan x="$\{labelPoint.x\}" dy="$\{wordIndex === 0 ? firstOffset : fontSize * 0.95\}">$\{escapeHtml(word)\}</tspan>`;\
+            \}).join('')\}\
+          </text>\
+        `;\
+      \}).join("");\
+\
+      stage.innerHTML = `\
+        <div class="stage-title">\
+          <div>\
+            <h2>$\{getTitle()\}</h2>\
+            <p class="hint">Click a slice on the wheel to move from broad emotion to precise feeling.</p>\
+          </div>\
+        </div>\
+        <div class="wheel-wrap">\
+          <div class="feeling-wheel" aria-label="Interactive feeling wheel">\
+            <svg class="wheel-svg" viewBox="0 0 200 200" role="img">\
+              $\{segments\}\
+              <circle class="wheel-ring-line" cx="100" cy="100" r="$\{innerRadius\}"></circle>\
+              <circle class="wheel-ring-line" cx="100" cy="100" r="$\{outerRadius\}"></circle>\
+              <circle class="wheel-center-disc" cx="100" cy="100" r="27"></circle>\
+              <text class="wheel-center-label" x="100" y="96">$\{escapeHtml(centerLabel)\}</text>\
+              <text class="wheel-center-label" x="100" y="111" style="font-size:7px; fill:#6b7280; font-weight:800;">$\{path.length === 0 ? "choose a core" : "next layer"\}</text>\
+            </svg>\
+          </div>\
+          <div class="wheel-path-note">$\{path.length ? escapeHtml(path.join(" \uc0\u8594  ")) : "Choose your starting emotion"\}</div>\
+        </div>\
+      `;\
+\
+      document.querySelectorAll(".wheel-segment").forEach(segment => \{\
+        segment.addEventListener("click", () => \{\
+          path.push(segment.dataset.choice);\
+          if (path.length === 3) renderResult();\
+          else renderChoices();\
+        \});\
+      \});\
+    \}\
+\
+    function renderPills(id, options) \{\
+      return `<div class="pill-row">$\{options.map(option => `<button class="pill" data-target="$\{id\}" data-value="$\{escapeHtml(option)\}">$\{escapeHtml(option)\}</button>`).join("")\}</div>`;\
+    \}\
+\
+    function renderResult() \{\
+      updateProgress();\
+      const finalFeeling = path[2];\
+      stage.innerHTML = `\
+        <div class="result">\
+          <div class="result-hero">\
+            <div>\
+              <div class="result-label">Your precise feeling is</div>\
+              <div class="result-feeling">$\{escapeHtml(finalFeeling)\}</div>\
+              <div class="path">$\{path.map(escapeHtml).join(" \uc0\u8594  ")\}</div>\
+            </div>\
+            <div>\
+              <div class="path">Connect this feeling to your body, need, and next grounded action. Then add it to your summary and start another feeling.</div>\
+              <div class="action-row">\
+                <button class="btn success" id="addFeelingBtn">Add Feeling + Start New</button>\
+                <button class="btn" id="startNewBtn">Start New Without Adding</button>\
+              </div>\
+            </div>\
+          </div>\
+          <div class="reflection">\
+            <div class="field">\
+              <label for="body">Where do I feel it in my body?</label>\
+              <input id="body" placeholder="Example: tight chest" />\
+              $\{renderPills("body", bodyOptions)\}\
+            </div>\
+            <div class="field">\
+              <label for="need">What might I need?</label>\
+              <input id="need" placeholder="Example: clarity" />\
+              $\{renderPills("need", needOptions)\}\
+            </div>\
+            <div class="field">\
+              <label for="action">One grounded action</label>\
+              <input id="action" placeholder="Example: pause before texting" />\
+              $\{renderPills("action", actionOptions)\}\
+            </div>\
+            <div class="field">\
+              <label for="note">Optional note</label>\
+              <textarea id="note" placeholder="What triggered this? What story is my mind telling?"></textarea>\
+            </div>\
+            <div class="statement" id="statement"></div>\
+          </div>\
+        </div>\
+      `;\
+\
+      document.querySelectorAll("input, textarea").forEach(el => el.addEventListener("input", updateStatement));\
+      document.querySelectorAll(".pill").forEach(pill => \{\
+        pill.addEventListener("click", () => \{\
+          document.getElementById(pill.dataset.target).value = pill.dataset.value;\
+          updateStatement();\
+        \});\
+      \});\
+\
+      document.getElementById("addFeelingBtn").addEventListener("click", addFeelingAndStartNew);\
+      document.getElementById("startNewBtn").addEventListener("click", startNewFeeling);\
+      updateStatement();\
+    \}\
+\
+    function getCurrentEntry() \{\
+      return \{\
+        number: feelingsLog.length + 1,\
+        time: new Date().toLocaleString(),\
+        core: path[0],\
+        closer: path[1],\
+        precise: path[2],\
+        body: document.getElementById("body")?.value.trim() || "",\
+        need: document.getElementById("need")?.value.trim() || "",\
+        action: document.getElementById("action")?.value.trim() || "",\
+        note: document.getElementById("note")?.value.trim() || ""\
+      \};\
+    \}\
+\
+    function updateStatement() \{\
+      const finalFeeling = path[2];\
+      const body = document.getElementById("body")?.value || "my body";\
+      const need = document.getElementById("need")?.value || "something I have not named yet";\
+      const action = document.getElementById("action")?.value || "pause before reacting";\
+      const note = document.getElementById("note")?.value || "";\
+      const statement = document.getElementById("statement");\
+      if (!statement) return;\
+      statement.innerHTML = `Right now I feel <strong>$\{escapeHtml(finalFeeling)\}</strong> in <strong>$\{escapeHtml(body)\}</strong>. I may need <strong>$\{escapeHtml(need)\}</strong>. My next grounded action is to <strong>$\{escapeHtml(action)\}</strong>.$\{note ? `<br><br><strong>Note:</strong> $\{escapeHtml(note)\}` : ""\}`;\
+    \}\
+\
+    function addFeelingAndStartNew() \{\
+      feelingsLog.push(getCurrentEntry());\
+      renderSummary();\
+      startNewFeeling();\
+      document.querySelector("#currentSessionCard").scrollIntoView(\{ behavior: "smooth", block: "start" \});\
+    \}\
+\
+    function startNewFeeling() \{\
+      path.length = 0;\
+      renderChoices();\
+      window.scrollTo(\{ top: 0, behavior: "smooth" \});\
+    \}\
+\
+    function removeFeeling(index) \{\
+      feelingsLog.splice(index, 1);\
+      renderSummary();\
+    \}\
+\
+    function clearSummary() \{\
+      feelingsLog.length = 0;\
+      renderSummary();\
+    \}\
+\
+    function makeFeelingRows(entries, includeRemove = false) \{\
+      return entries.map((entry, index) => `\
+        <tr>\
+          <td>$\{index + 1\}</td>\
+          <td>$\{escapeHtml(entry.time)\}</td>\
+          <td>$\{escapeHtml(entry.core)\} \uc0\u8594  $\{escapeHtml(entry.closer)\} \u8594  $\{escapeHtml(entry.precise)\}</td>\
+          <td><span class="final-tag">$\{escapeHtml(entry.precise)\}</span></td>\
+          <td>$\{escapeHtml(entry.body) || "\'97"\}</td>\
+          <td>$\{escapeHtml(entry.need) || "\'97"\}</td>\
+          <td>$\{escapeHtml(entry.action) || "\'97"\}</td>\
+          <td>$\{escapeHtml(entry.note) || "\'97"\}</td>\
+          $\{includeRemove ? `<td><button class="small-btn" data-remove="$\{index\}">Remove</button></td>` : ""\}\
+        </tr>\
+      `).join("");\
+    \}\
+\
+    function renderFeelingsTable(entries, includeRemove = false) \{\
+      return `\
+        <div class="table-wrap">\
+          <table>\
+            <thead>\
+              <tr>\
+                <th>#</th>\
+                <th>Time</th>\
+                <th>Path</th>\
+                <th>Precise Feeling</th>\
+                <th>Body</th>\
+                <th>Need</th>\
+                <th>Grounded Action</th>\
+                <th>Note</th>\
+                $\{includeRemove ? "<th></th>" : ""\}\
+              </tr>\
+            </thead>\
+            <tbody>$\{makeFeelingRows(entries, includeRemove)\}</tbody>\
+          </table>\
+        </div>\
+      `;\
+    \}\
+\
+    function renderSummary() \{\
+      finishSessionBtn.disabled = feelingsLog.length === 0;\
+      if (feelingsLog.length === 0) \{\
+        summary.innerHTML = `<div class="empty-summary">No feelings added yet. Complete a feeling selection, then click <strong>Add Feeling + Start New</strong>.</div>`;\
+        return;\
+      \}\
+\
+      summary.innerHTML = renderFeelingsTable(feelingsLog, true);\
+\
+      document.querySelectorAll("[data-remove]").forEach(button => \{\
+        button.addEventListener("click", () => removeFeeling(Number(button.dataset.remove)));\
+      \});\
+    \}\
+\
+    function finishAndSaveSession() \{\
+      if (feelingsLog.length === 0) return;\
+      const now = new Date();\
+      const session = \{\
+        id: `session-$\{Date.now()\}`,\
+        createdAt: now.toLocaleString(),\
+        date: now.toLocaleDateString(),\
+        time: now.toLocaleTimeString(),\
+        count: feelingsLog.length,\
+        entries: feelingsLog.map(entry => (\{ ...entry \}))\
+      \};\
+      savedSessions.push(session);\
+      selectedSessionId = session.id;\
+      feelingsLog.length = 0;\
+      renderSummary();\
+      renderSessions();\
+      renderSessionDetail(session.id);\
+      document.querySelector("#savedSessionsCard").scrollIntoView(\{ behavior: "smooth", block: "start" \});\
+    \}\
+\
+    function renderSessions() \{\
+      renderTotalFeelingsChart();\
+      if (savedSessions.length === 0) \{\
+        sessions.innerHTML = `<div class="empty-summary">No saved sessions yet. Add one or more feelings, then click <strong>Finish + Save Session</strong>.</div>`;\
+        sessionDetail.innerHTML = "";\
+        return;\
+      \}\
+\
+      sessions.innerHTML = `\
+        <div class="table-wrap">\
+          <table>\
+            <thead>\
+              <tr>\
+                <th>#</th>\
+                <th>Date</th>\
+                <th>Time</th>\
+                <th>Feelings Captured</th>\
+                <th>Session Summary</th>\
+                <th></th>\
+              </tr>\
+            </thead>\
+            <tbody>\
+              $\{savedSessions.map((session, index) => `\
+                <tr>\
+                  <td>$\{index + 1\}</td>\
+                  <td>$\{escapeHtml(session.date)\}</td>\
+                  <td>$\{escapeHtml(session.time)\}</td>\
+                  <td>$\{session.count\}</td>\
+                  <td><button class="link-btn" data-view-session="$\{escapeHtml(session.id)\}">View summary</button></td>\
+                  <td><button class="small-btn" data-delete-session="$\{escapeHtml(session.id)\}">Delete</button></td>\
+                </tr>\
+              `).join("")\}\
+            </tbody>\
+          </table>\
+        </div>\
+      `;\
+\
+      document.querySelectorAll("[data-view-session]").forEach(button => \{\
+        button.addEventListener("click", () => renderSessionDetail(button.dataset.viewSession));\
+      \});\
+\
+      document.querySelectorAll("[data-delete-session]").forEach(button => \{\
+        button.addEventListener("click", () => deleteSession(button.dataset.deleteSession));\
+      \});\
+    \}\
+\
+    function getAllSavedEntries() \{\
+      return savedSessions.flatMap(session => session.entries);\
+    \}\
+\
+    function getFeelingCounts() \{\
+      return getAllSavedEntries().reduce((counts, entry) => \{\
+        const feeling = entry.precise || "Unknown";\
+        counts[feeling] = (counts[feeling] || 0) + 1;\
+        return counts;\
+      \}, \{\});\
+    \}\
+\
+    function renderTotalFeelingsChart() \{\
+      const counts = getFeelingCounts();\
+      const total = Object.values(counts).reduce((sum, count) => sum + count, 0);\
+\
+      if (total === 0) \{\
+        totalFeelingsChart.innerHTML = `\
+          <div class="empty-summary">Your pie chart will appear here after you save at least one session.</div>\
+        `;\
+        return;\
+      \}\
+\
+      const rows = Object.entries(counts).sort((a, b) => b[1] - a[1]);\
+      let currentDegrees = 0;\
+      const gradientStops = rows.map(([feeling, count], index) => \{\
+        const start = currentDegrees;\
+        const degrees = (count / total) * 360;\
+        currentDegrees += degrees;\
+        const color = chartColors[index % chartColors.length];\
+        return `$\{color\} $\{start\}deg $\{currentDegrees\}deg`;\
+      \}).join(", ");\
+\
+      totalFeelingsChart.innerHTML = `\
+        <div class="summary-title">\
+          <div>\
+            <h2>Total Feelings Chart</h2>\
+            <p class="hint">This pie chart summarizes every precise feeling saved across all sessions.</p>\
+          </div>\
+        </div>\
+        <div class="chart-layout">\
+          <div class="pie-chart" style="background: conic-gradient($\{gradientStops\});" title="Total saved feelings: $\{total\}"></div>\
+          <div class="legend">\
+            $\{rows.map(([feeling, count], index) => \{\
+              const percentage = Math.round((count / total) * 100);\
+              const color = chartColors[index % chartColors.length];\
+              return `\
+                <div class="legend-item">\
+                  <span class="legend-swatch" style="background:$\{color\}"></span>\
+                  <span>$\{escapeHtml(feeling)\}</span>\
+                  <span class="legend-value">$\{count\} \'b7 $\{percentage\}%</span>\
+                </div>\
+              `;\
+            \}).join("")\}\
+          </div>\
+        </div>\
+      `;\
+    \}\
+\
+    function renderSessionDetail(sessionId) \{\
+      const session = savedSessions.find(item => item.id === sessionId);\
+      if (!session) \{\
+        sessionDetail.innerHTML = "";\
+        selectedSessionId = null;\
+        return;\
+      \}\
+      selectedSessionId = sessionId;\
+      sessionDetail.innerHTML = `\
+        <div class="summary-title">\
+          <div>\
+            <h2>Session Summary</h2>\
+            <p class="hint">Saved on $\{escapeHtml(session.createdAt)\} with $\{session.count\} feeling$\{session.count === 1 ? "" : "s"\} captured.</p>\
+          </div>\
+        </div>\
+        $\{renderFeelingsTable(session.entries, false)\}\
+      `;\
+    \}\
+\
+    function deleteSession(sessionId) \{\
+      const index = savedSessions.findIndex(item => item.id === sessionId);\
+      if (index >= 0) savedSessions.splice(index, 1);\
+      if (selectedSessionId === sessionId) selectedSessionId = null;\
+      renderSessions();\
+    \}\
+\
+    function clearSessions() \{\
+      savedSessions.length = 0;\
+      selectedSessionId = null;\
+      renderSessions();\
+    \}\
+\
+    backBtn.addEventListener("click", () => \{\
+      path.pop();\
+      renderChoices();\
+    \});\
+\
+    resetBtn.addEventListener("click", startNewFeeling);\
+    clearSummaryBtn.addEventListener("click", clearSummary);\
+    finishSessionBtn.addEventListener("click", finishAndSaveSession);\
+    clearSessionsBtn.addEventListener("click", clearSessions);\
+\
+    renderChoices();\
+    renderSummary();\
+    renderSessions();\
+  </script>\
+</body>\
+</html>\
+}
